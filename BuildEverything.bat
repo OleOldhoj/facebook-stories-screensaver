@@ -1,7 +1,7 @@
 @echo off
 rem Run "git pull" first, then this: compiles the screensaver, writes index.html, installs it.
 setlocal
-title Update Facebook Stories screensaver
+title Build everything: Facebook Stories screensaver
 cd /d "%~dp0"
 set "SYS=%SystemRoot%\System32"
 set "SCR=%~dp0FacebookStories.scr"
@@ -11,7 +11,7 @@ set "OUT=%TMPD%\output.txt"
 set "FAILED="
 if not exist "%TMPD%" mkdir "%TMPD%"
 
->"%LOG%" echo ==== update.bat %DATE% %TIME% ====
+>"%LOG%" echo ==== BuildEverything.bat %DATE% %TIME% ====
 ver >>"%LOG%"
 echo [1/3] Compiling the screensaver...
 set "NETDIR=%LOCALAPPDATA%\Microsoft\dotnet"
@@ -62,8 +62,8 @@ start "" "%SYS%\rundll32.exe" desk.cpl,InstallScreenSaver %SCR%
 :done
 echo.
 if defined FAILED echo NOT everything worked. Failed:%FAILED%
-if defined FAILED >>"%LOG%" echo update.bat FAILED:%FAILED%
-if not defined FAILED >>"%LOG%" echo update.bat OK
+if defined FAILED >>"%LOG%" echo BuildEverything.bat FAILED:%FAILED%
+if not defined FAILED >>"%LOG%" echo BuildEverything.bat OK
 if not defined FAILED echo Done. Everything is up to date.
 call :sendlog
 pause

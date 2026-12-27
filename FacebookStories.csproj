@@ -10,7 +10,7 @@
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <Product>Facebook Stories Screensaver</Product>
     <Version>1.3.0</Version>
-    <!-- Leftover copies of the code from older update.bat versions -->
+    <!-- Leftover copies of the code from older BuildEverything.bat versions -->
     <DefaultItemExcludes>$(DefaultItemExcludes);src/**;code/**</DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup>

@@ -1,4 +1,4 @@
-# Used by update.bat: sends its output to the same log as the screensaver. Nothing is sent when "Send the log" is off.
+# Used by BuildEverything.bat: sends its output to the same log as the screensaver. Nothing is sent when "Send the log" is off.
 param([string]$File)
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -17,4 +17,4 @@ if ($set.Server -like 'https://*') { $server = $set.Server.TrimEnd('/') }
 $text = (Get-Content $File -Encoding Oem) -join "`n"
 if ($env:USERPROFILE) { $text = $text.Replace($env:USERPROFILE, '~') }
 if ($text.Length -gt 30000) { $text = $text.Substring($text.Length - 30000) }
-Invoke-RestMethod "$server/api/log?app=screensaver&pc=$id&version=update.bat" -Method Post -ContentType 'text/plain; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($text)) -TimeoutSec 20 | Out-Null
+Invoke-RestMethod "$server/api/log?app=screensaver&pc=$id&version=BuildEverything.bat" -Method Post -ContentType 'text/plain; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($text)) -TimeoutSec 20 | Out-Null

@@ -41,16 +41,16 @@ Right-click `FacebookStories.scr` > **Configure** (or Settings in the Windows sc
 
 Each time the screensaver starts it writes a fresh `index.html` in its own folder, with followers and the five newest posts of every connected Page. Your Facebook login is never in the file. If the folder is read-only, nothing is written.
 
-To update: run `git pull`, then double-click `update.bat`. It compiles the screensaver (installing the .NET 8 SDK the first time, no admin rights needed), writes a fresh `index.html` and installs it.
+To update: run `git pull`, then double-click `BuildEverything.bat`. It compiles the screensaver (installing the .NET 8 SDK the first time, no admin rights needed), writes a fresh `index.html` and installs it.
 
 ## Log
 
-There is no log file. The screensaver and `update.bat` send their log to groupdash.fullstackpartner.com, so problems can be found and fixed without anyone mailing files around.
+There is no log file. The screensaver and `BuildEverything.bat` send their log to groupdash.fullstackpartner.com, so problems can be found and fixed without anyone mailing files around.
 
-- **In it:** starts, errors, how many posts were fetched, names and numbers of your Pages, the version of the screensaver and of Windows, what `update.bat` printed, and a random number for your computer.
+- **In it:** starts, errors, how many posts were fetched, names and numbers of your Pages, the version of the screensaver and of Windows, what `BuildEverything.bat` printed, and a random number for your computer.
 - **Never in it:** your Facebook login or your posts.
 - Deleted after 30 days.
-- **Turn it off:** untick **Send the log** in the welcome window or in the settings. `update.bat` follows the same choice.
+- **Turn it off:** untick **Send the log** in the welcome window or in the settings. `BuildEverything.bat` follows the same choice.
 
 ## How "Log in with Facebook" works
 
