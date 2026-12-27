@@ -3,8 +3,15 @@ rem Run "git pull" first, then this: compiles the screensaver, writes index.html
 setlocal
 title Build everything: Facebook Stories screensaver
 cd /d "%~dp0"
+if not exist "app\FacebookStories.csproj" (
+  echo The folder "app" is missing next to this file. Run "git pull" and try again.
+  pause
+  exit /b 1
+)
 set "SYS=%SystemRoot%\System32"
-set "SCR=%~dp0FacebookStories.scr"
+set "APP=%~dp0app"
+set "SCR=%~dp0app\FacebookStories.scr"
+set "OLDSCR=%~dp0FacebookStories.scr"
 set "TMPD=%TEMP%\fbstories-update"
 set "LOG=%TMPD%\log.txt"
 set "OUT=%TMPD%\output.txt"
@@ -19,6 +26,8 @@ echo       The first time it also downloads the free .NET 8 SDK from Microsoft, 
 echo    2. Get followers and newest posts from your Facebook Pages,
 echo       write them to index.html and open it in your browser.
 echo    3. Install the screensaver in Windows, if it is not installed yet.
+echo.
+echo  Everything else is in the folder "app", which is hidden to keep this folder tidy.
 echo.
 echo  A running screensaver is closed. The log is sent to groupdash.fullstackpartner.com,
 echo  unless "Send the log" is off in the screensaver's settings.
@@ -45,14 +54,14 @@ type "%OUT%" >>"%LOG%"
 call :hassdk
 if errorlevel 1 goto buildfail
 :compile
-"%NET%" build FacebookStories.csproj -c Release --nologo -v quiet >"%OUT%" 2>&1
+"%NET%" build "%APP%\FacebookStories.csproj" -c Release --nologo -v quiet >"%OUT%" 2>&1
 set "CODE=%ERRORLEVEL%"
 type "%OUT%"
 type "%OUT%" >>"%LOG%"
 if not "%CODE%"=="0" goto buildfail
 "%SYS%\taskkill.exe" /f /im FacebookStories.scr >nul 2>&1
 "%SYS%\timeout.exe" /t 1 /nobreak >nul 2>&1
-copy /y "bin\Release\net48\FacebookStories.exe" "%SCR%" >"%OUT%" 2>&1
+copy /y "%APP%\bin\Release\net48\FacebookStories.exe" "%SCR%" >"%OUT%" 2>&1
 if errorlevel 1 goto copyfail
 goto data
 :copyfail
@@ -68,18 +77,30 @@ echo [2/3] Getting data from your Facebook Pages...
 rem Runs a copy named .exe, so Windows passes the /i on instead of starting the show
 if not exist "%SCR%" goto install
 copy /y "%SCR%" "%TMPD%\FacebookStories.exe" >nul
-start "" /wait "%TMPD%\FacebookStories.exe" /i "%~dp0index.html"
+start "" /wait "%TMPD%\FacebookStories.exe" /i "%APP%\index.html"
 if errorlevel 1 set "FAILED=%FAILED% page-data"
 
 :install
 echo [3/3] Installing the screensaver...
 if not exist "%SCR%" goto done
-"%SYS%\reg.exe" query "HKCU\Control Panel\Desktop" /v SCRNSAVE.EXE 2>nul | "%SYS%\find.exe" /i "%SCR%" >nul
-if not errorlevel 1 goto done
+call :installed "%SCR%"
+if not errorlevel 1 goto tidy
+rem Installed from the place it had before: only the address changes
+call :installed "%OLDSCR%"
+if errorlevel 1 goto ask
+"%SYS%\reg.exe" add "HKCU\Control Panel\Desktop" /v SCRNSAVE.EXE /t REG_SZ /d "%SCR%" /f >nul
+goto tidy
+:ask
 echo       Choose the wait time in the window that opens, then click OK.
 start "" "%SYS%\rundll32.exe" desk.cpl,InstallScreenSaver %SCR%
 
+:tidy
+rem What earlier versions left in this folder goes to app\old
+if not exist "%APP%\old" mkdir "%APP%\old"
+for %%F in (FacebookStories.scr index.html pages-data.js log.txt log.old.txt bin obj src code) do if exist "%%F" move /y "%%F" "%APP%\old\" >nul 2>&1
+
 :done
+for %%F in (app .github .gitignore) do if exist "%%F" "%SYS%\attrib.exe" +h "%%F"
 echo.
 if defined FAILED echo NOT everything worked. Failed:%FAILED%
 if defined FAILED >>"%LOG%" echo BuildEverything.bat FAILED:%FAILED%
@@ -89,9 +110,16 @@ call :sendlog
 pause
 exit /b
 
+:installed
+rem Is this the screensaver Windows uses? Windows may have saved its short 8.3 name
+"%SYS%\reg.exe" query "HKCU\Control Panel\Desktop" /v SCRNSAVE.EXE 2>nul | "%SYS%\find.exe" /i "%~1" >nul
+if not errorlevel 1 exit /b 0
+"%SYS%\reg.exe" query "HKCU\Control Panel\Desktop" /v SCRNSAVE.EXE 2>nul | "%SYS%\find.exe" /i "%~s1" >nul
+exit /b
+
 :sendlog
 rem Hands what is in the log so far to the server and starts a new one
-if exist "%LOG%" "%SYS%\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "%~dp0sendlog.ps1" "%LOG%" >nul 2>&1 || echo       Could not send the log.
+if exist "%LOG%" "%SYS%\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "%APP%\sendlog.ps1" "%LOG%" >nul 2>&1 || echo       Could not send the log.
 del "%LOG%" >nul 2>&1
 exit /b
 

@@ -17,11 +17,11 @@
 
 ## Download
 
-Get `FacebookStoriesScreensaver.zip` from the [latest release](../../releases/latest).
+Get `FacebookStoriesScreensaver.zip` from the [latest release](https://github.com/OleOldhoj/facebook-stories-screensaver/releases/latest).
 
 ## Install
 
-1. Download the zip from the [latest release](../../releases/latest) and unzip it somewhere permanent (e.g. Documents).
+1. Download the zip from the [latest release](https://github.com/OleOldhoj/facebook-stories-screensaver/releases/latest) and unzip it somewhere permanent (e.g. Documents).
 2. Double-click `FacebookStories.scr`. (Windows may warn that the file is from an unknown publisher: More info > Run anyway.)
 3. The first time, it asks for your **e-mail** and has a **Log in with Facebook** button. Log in in your browser, pick your Pages, and the screensaver starts by itself with their newest posts.
 4. To use it as your real screensaver, right-click `FacebookStories.scr` > **Install**, choose the wait time and click OK.
@@ -41,7 +41,7 @@ Right-click `FacebookStories.scr` > **Configure** (or Settings in the Windows sc
 
 Each time the screensaver starts it writes a fresh `index.html` in its own folder, with followers and the five newest posts of every connected Page. Your Facebook login is never in the file. If the folder is read-only, nothing is written.
 
-To update: run `git pull`, then double-click `BuildEverything.bat`. It compiles the screensaver (installing the .NET 8 SDK the first time, no admin rights needed), writes a fresh `index.html` and installs it.
+To update: run `git pull`, then double-click `BuildEverything.bat`. It compiles the screensaver (installing the .NET 8 SDK the first time, no admin rights needed), writes a fresh `index.html` and installs it. The code and everything it makes are in the folder `app`, which it hides, so `BuildEverything.bat` is the only file you see.
 
 ## Log
 
@@ -91,9 +91,9 @@ It is built for Windows 10 and 11. It is not a macOS screensaver.
 On any OS with the .NET 8 SDK:
 
 ```
-dotnet build -c Release
+dotnet build app -c Release
 ```
 
-Then copy `bin/Release/net48/FacebookStories.exe` to `FacebookStories.scr`.
+Then copy `app/bin/Release/net48/FacebookStories.exe` to `FacebookStories.scr`.
 
 Windows starts a screensaver with `/s` (show), `/c` (settings) or `/p <hwnd>` (preview in the settings dialog). `/i [file]` writes the overview page and opens it.
