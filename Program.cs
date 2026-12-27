@@ -1,0 +1,59 @@
+using System;
+using System.Collections.Generic;
+using System.Net;
+using System.Windows.Forms;
+
+namespace FacebookStories
+{
+    static class Program
+    {
+        [STAThread]
+        static void Main(string[] args)
+        {
+            ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
+            Application.EnableVisualStyles();
+            Application.SetCompatibleTextRenderingDefault(false);
+
+            // Windows calls a screensaver with /s (show), /c (settings) or /p <hwnd> (preview).
+            // Forms seen in the wild: "/c:1234", "/P 1234", "-s".
+            string mode = "c";
+            string arg2 = null;
+            if (args.Length > 0)
+            {
+                string a = args[0].Trim().ToLowerInvariant().TrimStart('/', '-');
+                if (a.Length > 0) mode = a.Substring(0, 1);
+                int colon = a.IndexOf(':');
+                if (colon >= 0) arg2 = a.Substring(colon + 1);
+                else if (args.Length > 1) arg2 = args[1];
+            }
+
+            switch (mode)
+            {
+                case "s":
+                    ShowSaver();
+                    break;
+                case "p":
+                    if (arg2 != null && long.TryParse(arg2, out long hwnd))
+                        Application.Run(new SaverForm(new Slideshow(), new IntPtr(hwnd)));
+                    break;
+                default:
+                    Application.Run(new ConfigForm());
+                    break;
+            }
+        }
+
+        static void ShowSaver()
+        {
+            var show = new Slideshow();
+            var forms = new List<SaverForm>();
+            foreach (var screen in Screen.AllScreens)
+            {
+                var f = new SaverForm(show, screen.Bounds, forms.Count);
+                forms.Add(f);
+                f.Show();
+            }
+            show.Start();
+            Application.Run();
+        }
+    }
+}
