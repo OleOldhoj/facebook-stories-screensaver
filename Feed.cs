@@ -46,14 +46,24 @@ namespace FacebookStories
         {
             errors = new List<string>();
             var all = new List<Story>();
-            var sources = s.SourceList();
-            if (sources.Length == 0) sources = new[] { "me" };   // a Page token's "me" is the Page itself
-
-            foreach (var src in sources)
+            // Pages from "Log in with Facebook", each read with its own Page token
+            var pages = s.PageList();
+            foreach (var p in pages)
             {
-                try { all.AddRange(FetchSource(src, s.Token.Trim())); }
-                catch (Exception ex) { errors.Add(src + ": " + ex.Message); }
+                try { all.AddRange(FetchSource(p.Id, p.Token)); }
+                catch (Exception ex) { errors.Add(p.Name + ": " + ex.Message); }
             }
+
+            // Extra Pages typed in by hand, read with the user (or pasted) token
+            string token = s.Token.Trim();
+            var sources = s.SourceList();
+            if (sources.Length == 0 && pages.Length == 0) sources = new[] { "me" };   // a Page token's "me" is the Page itself
+            if (token.Length > 0)
+                foreach (var src in sources)
+                {
+                    try { all.AddRange(FetchSource(src, token)); }
+                    catch (Exception ex) { errors.Add(src + ": " + ex.Message); }
+                }
 
             var list = all
                 .GroupBy(x => x.Id).Select(g => g.First())
@@ -100,7 +110,7 @@ namespace FacebookStories
         static string Str(Dictionary<string, object> o, string k) =>
             o.TryGetValue(k, out var v) && v != null ? Convert.ToString(v) : "";
 
-        static string Get(string url)
+        public static string Get(string url)
         {
             var req = (HttpWebRequest)WebRequest.Create(url);
             req.Timeout = 20000;

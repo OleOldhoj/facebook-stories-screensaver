@@ -11,29 +11,34 @@
 - Works offline from the last saved posts
 - Demo mode without a token, so you can try it first
 - One tiny 40 KB `.scr` file built on .NET Framework 4.8, which ships with every Windows 10/11 PC: nothing to install
-- Your access token stays on your own PC (Windows registry, current user only)
+- One-click **Log in with Facebook**, read-only, no token copying
+- Your Page tokens stay on your own PC (Windows registry, current user only)
 
 ## Download
 
 Get `FacebookStoriesScreensaver.zip` from the [latest release](../../releases/latest).
 
 ## Install
-1. Unzip this folder somewhere permanent (e.g. Documents).
-2. Right-click FacebookStories.scr and choose "Install".
-   (Windows may warn that the file is from an unknown publisher: More info > Run anyway.)
-3. The Windows screensaver dialog opens with "FacebookStories" selected. Click Apply.
 
-## Connect Facebook
-Click "Settings..." in that dialog (or right-click the .scr > Configure).
-- Access token: get one at https://developers.facebook.com/tools/explorer/
-  For a Page you manage, pick the Page under "User or Page" and copy the token.
-  Explorer tokens die after about an hour. For one that keeps working, exchange it for a
-  long-lived token, then ask /me/accounts for a Page token (those don't expire).
-- Pages: one per line - the name from the Page's URL, its ID, or the full link.
-  Leave empty to show the posts of whoever owns the token.
-- Press "Test connection" to check, then Save.
+1. Download the zip from the [latest release](../../releases/latest) and unzip it somewhere permanent (e.g. Documents).
+2. Double-click `FacebookStories.scr`. (Windows may warn that the file is from an unknown publisher: More info > Run anyway.)
+3. The first time, it asks for your **e-mail** and has a **Log in with Facebook** button. Log in in your browser, pick your Pages, and the screensaver starts by itself with their newest posts.
+4. To use it as your real screensaver, right-click `FacebookStories.scr` > **Install**, choose the wait time and click OK.
 
-Without a token it runs in demo mode with sample posts.
+Press **Not now** in the welcome window to try it with sample posts first.
+
+## Settings
+
+Right-click `FacebookStories.scr` > **Configure** (or Settings in the Windows screensaver dialog):
+
+- Log in again, or log out
+- Extra Pages to show, one per line (name from the Page's URL, its ID or the full link)
+- Seconds per story, how often to check for new posts, clock on or off
+- Advanced: paste a Graph API access token instead of logging in
+
+## How "Log in with Facebook" works
+
+The screensaver opens your normal browser at groupdash.fullstackpartner.com, which sends you to Facebook's own login page. You give **read-only** access to your Pages (`pages_show_list`, `pages_read_engagement`). The server swaps the login for Page tokens that don't expire and hands them to the screensaver once; it deletes them straight after, and after 15 minutes at the latest. Your e-mail address and Facebook name are kept on the server. The tokens are stored on your PC in `HKCU\Software\FacebookStoriesScreensaver`.
 
 ## What it can and can't show
 Facebook only lets apps read Page posts (and your own posts). No app can read your
@@ -56,8 +61,11 @@ Not yet. It shows Page posts.
 **Which Pages can I show?**
 Any Page you manage works straight away. Public Pages you don't manage need a Facebook app approved for "Page Public Content Access".
 
+**Why does it ask for my e-mail?**
+So we know who uses it and can tell you about updates or problems with the Facebook connection.
+
 **Why does it stop working after an hour?**
-Tokens from the Graph API Explorer are short-lived. Use a long-lived Page access token, which does not expire.
+Only if you pasted a token from the Graph API Explorer: those are short-lived. Use Log in with Facebook instead; it gives Page tokens that don't expire.
 
 **Does it work on Windows 7 or Mac?**
 It is built for Windows 10 and 11. It is not a macOS screensaver.

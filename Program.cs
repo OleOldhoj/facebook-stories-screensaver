@@ -16,7 +16,8 @@ namespace FacebookStories
 
             // Windows calls a screensaver with /s (show), /c (settings) or /p <hwnd> (preview).
             // Forms seen in the wild: "/c:1234", "/P 1234", "-s".
-            string mode = "c";
+            // No arguments (started by hand, or from a shortcut): start the screensaver.
+            string mode = "s";
             string arg2 = null;
             if (args.Length > 0)
             {
@@ -30,14 +31,24 @@ namespace FacebookStories
             switch (mode)
             {
                 case "s":
+                    // First start: ask for e-mail and Facebook login, then go straight into the screensaver
+                    if (Settings.Load().NeedsSetup)
+                    {
+                        using (var setup = new ConfigForm(firstRun: true))
+                            if (setup.ShowDialog() != DialogResult.OK && !Settings.Load().SetupSkipped)   // closed with X: do nothing
+                                return;
+                    }
                     ShowSaver();
+                    break;
+                case "c":
+                    Application.Run(new ConfigForm());
                     break;
                 case "p":
                     if (arg2 != null && long.TryParse(arg2, out long hwnd))
                         Application.Run(new SaverForm(new Slideshow(), new IntPtr(hwnd)));
                     break;
                 default:
-                    Application.Run(new ConfigForm());
+                    ShowSaver();
                     break;
             }
         }
