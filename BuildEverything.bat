@@ -9,6 +9,26 @@ set "TMPD=%TEMP%\fbstories-update"
 set "LOG=%TMPD%\log.txt"
 set "OUT=%TMPD%\output.txt"
 set "FAILED="
+
+echo.
+echo  FACEBOOK STORIES SCREENSAVER: BUILD EVERYTHING
+echo.
+echo  This will:
+echo    1. Compile the screensaver from the code in this folder.
+echo       The first time it also downloads the free .NET 8 SDK from Microsoft, about 300 MB.
+echo    2. Get followers and newest posts from your Facebook Pages,
+echo       write them to index.html and open it in your browser.
+echo    3. Install the screensaver in Windows, if it is not installed yet.
+echo.
+echo  A running screensaver is closed. The log is sent to groupdash.fullstackpartner.com,
+echo  unless "Send the log" is off in the screensaver's settings.
+echo.
+echo  Run "git pull" first to get the newest code.
+echo.
+echo  Press SPACE to continue, or close this window to stop.
+pause >nul
+echo.
+
 if not exist "%TMPD%" mkdir "%TMPD%"
 
 >"%LOG%" echo ==== BuildEverything.bat %DATE% %TIME% ====
