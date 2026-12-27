@@ -1,8 +1,17 @@
-# Facebook Stories screensaver for Windows
+# Facebook Stories Screensaver for Windows 10 and 11
 
-A Windows 10/11 screensaver that shows the newest posts from Facebook Pages full screen: photos drift and zoom slowly with the text set over them, and posts without a picture are shown like a magazine page. Each Page gets its own accent colour, and there's a clock, a counter and a progress line. With more than one screen, each one shows a different story.
+**A free, open-source Windows screensaver that shows the newest posts from Facebook Pages full screen.** Turn an idle PC, office TV or shop window display into a live Facebook feed of your business Page, club or community.
 
-It is a single 40 KB `.scr` built on .NET Framework 4.8, which every Windows 10/11 PC already has.
+## Features
+
+- Newest Facebook Page posts first, refreshed automatically (every 15 minutes by default)
+- Photo posts fill the screen with a slow pan-and-zoom; text-only posts are set like a magazine page
+- Each Page gets its own accent colour, plus clock, story counter and progress line
+- Multi-monitor support: every screen shows a different post
+- Works offline from the last saved posts
+- Demo mode without a token, so you can try it first
+- One tiny 40 KB `.scr` file built on .NET Framework 4.8, which ships with every Windows 10/11 PC: nothing to install
+- Your access token stays on your own PC (Windows registry, current user only)
 
 ## Download
 
@@ -35,6 +44,23 @@ Access", which Facebook must approve.
 The newest posts are saved in %LOCALAPPDATA%\FacebookStoriesScreensaver so it still
 works offline. Settings are kept in HKCU\Software\FacebookStoriesScreensaver.
 Move the mouse or press any key to exit.
+
+## FAQ
+
+**Can it show my friends' posts or my Facebook news feed?**
+No. Facebook's Graph API does not give any app access to friends' posts or the news feed. It can show posts from Pages and your own posts.
+
+**Can it show Facebook Stories (the 24-hour ones)?**
+Not yet. It shows Page posts.
+
+**Which Pages can I show?**
+Any Page you manage works straight away. Public Pages you don't manage need a Facebook app approved for "Page Public Content Access".
+
+**Why does it stop working after an hour?**
+Tokens from the Graph API Explorer are short-lived. Use a long-lived Page access token, which does not expire.
+
+**Does it work on Windows 7 or Mac?**
+It is built for Windows 10 and 11. It is not a macOS screensaver.
 
 ## Build
 
