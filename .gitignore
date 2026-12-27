@@ -3,3 +3,7 @@ obj/
 dist/
 # Written by the screensaver: your own Pages, keep out of git
 /index.html
+/pages-data.js
+/FacebookStories.scr
+/src/
+/code/

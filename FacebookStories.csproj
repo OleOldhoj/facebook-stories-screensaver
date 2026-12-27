@@ -10,6 +10,8 @@
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <Product>Facebook Stories Screensaver</Product>
     <Version>1.2.0</Version>
+    <!-- Leftover copies of the code from older update.bat versions -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);src/**;code/**</DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="web\*" LogicalName="%(Filename)%(Extension)" />
