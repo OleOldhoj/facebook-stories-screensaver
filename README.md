@@ -41,7 +41,7 @@ Right-click `FacebookStories.scr` > **Configure** (or Settings in the Windows sc
 
 Each time the screensaver starts it writes a fresh `index.html` in its own folder, with followers and the five newest posts of every connected Page. Your Facebook login is never in the file. If the folder is read-only, nothing is written.
 
-To update: run `git pull`, then double-click `update.bat`. It compiles the screensaver (installing the .NET 8 SDK with winget the first time), writes a fresh `index.html` and installs it.
+To update: run `git pull`, then double-click `update.bat`. It compiles the screensaver (installing the .NET 8 SDK the first time, no admin rights needed), writes a fresh `index.html` and installs it.
 
 ## Log
 

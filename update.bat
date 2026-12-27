@@ -15,12 +15,14 @@ if not exist "%TMPD%" mkdir "%TMPD%"
 >>"%LOG%" echo ==== update.bat %DATE% %TIME% ====
 ver >>"%LOG%"
 echo [1/3] Compiling the screensaver...
-set "NET=%ProgramFiles%\dotnet\dotnet.exe"
+set "NETDIR=%LOCALAPPDATA%\Microsoft\dotnet"
 call :hassdk
 if not errorlevel 1 goto compile
-echo       Installing the free .NET 8 SDK from Microsoft. This happens once. Say Yes if Windows asks.
-winget install --id Microsoft.DotNet.SDK.8 -e --accept-source-agreements --accept-package-agreements
->>"%LOG%" echo .NET SDK install finished, winget code %ERRORLEVEL%, 0 means OK
+echo       Downloading the free .NET 8 SDK from Microsoft, about 300 MB. This happens once.
+echo       It can take several minutes. Please wait...
+"%SYS%\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -Command "$ErrorActionPreference='Stop'; $ProgressPreference='SilentlyContinue'; [Net.ServicePointManager]::SecurityProtocol='Tls12'; $f=Join-Path $env:TMPD 'dotnet-install.ps1'; Invoke-WebRequest -UseBasicParsing 'https://dot.net/v1/dotnet-install.ps1' -OutFile $f; & $f -Channel 8.0 -InstallDir $env:NETDIR -NoPath" >"%OUT%" 2>&1
+type "%OUT%"
+type "%OUT%" >>"%LOG%"
 call :hassdk
 if errorlevel 1 goto buildfail
 :compile
@@ -68,6 +70,12 @@ pause
 exit /b
 
 :hassdk
+rem Needs version 8 or newer, installed for everyone or by this file
+set "NET=%ProgramFiles%\dotnet\dotnet.exe"
+call :sdkin
+if not errorlevel 1 exit /b 0
+set "NET=%NETDIR%\dotnet.exe"
+:sdkin
 if not exist "%NET%" exit /b 1
-"%NET%" --list-sdks | "%SYS%\findstr.exe" /r "^[0-9]" >nul
+"%NET%" --list-sdks | "%SYS%\findstr.exe" /r "^[89]\. ^[1-9][0-9]\." >nul
 exit /b
