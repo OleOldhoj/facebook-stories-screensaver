@@ -43,6 +43,10 @@ Each time the screensaver starts it writes a fresh `index.html` in its own folde
 
 To update: run `git pull`, then double-click `update.bat`. It compiles the screensaver (installing the .NET 8 SDK with winget the first time), writes a fresh `index.html` and installs it.
 
+## Log
+
+`log.txt` in the same folder shows every start, fetch, login and error, from both the screensaver and `update.bat`. Your Facebook login is never in it. It does contain Page names. At 1 MB it is renamed to `log.old.txt`.
+
 ## How "Log in with Facebook" works
 
 The screensaver opens your normal browser at groupdash.fullstackpartner.com, which sends you to Facebook's own login page. You give **read-only** access to your Pages (`pages_show_list`, `pages_read_engagement`). The server swaps the login for Page tokens that don't expire and hands them to the screensaver once; it deletes them straight after, and after 15 minutes at the latest. Your e-mail address and Facebook name are kept on the server. The tokens are stored on your PC in `HKCU\Software\FacebookStoriesScreensaver`.

@@ -72,6 +72,8 @@ namespace FacebookStories
                 .Take(MaxStories)
                 .ToList();
 
+            foreach (var e in errors) Log.Write("ERROR reading posts from " + e);
+            Log.Write("Fetched " + list.Count + " posts, " + errors.Count + " source(s) failed");
             foreach (var st in list) DownloadImage(st);
             if (list.Count > 0) SaveCache(list);
             return list;
@@ -154,7 +156,7 @@ namespace FacebookStories
                 if (File.Exists(file)) File.Delete(file);
                 File.Move(file + ".part", file);
             }
-            catch { st.ImageFile = ""; }
+            catch (Exception ex) { st.ImageFile = ""; Log.Write("ERROR downloading a picture from " + st.Source + ": " + ex.Message); }
         }
 
         static string Hash(string s)

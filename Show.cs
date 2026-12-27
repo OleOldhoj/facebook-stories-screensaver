@@ -38,7 +38,7 @@ namespace FacebookStories
             ui = SynchronizationContext.Current;
 
             Stories = FeedClient.LoadCache();
-            if (!Settings.HasFeed) Stories = FeedClient.DemoStories();
+            if (!Settings.HasFeed) { Stories = FeedClient.DemoStories(); Log.Write("Not logged in to Facebook, showing sample posts"); }
             else if (Stories.Count == 0) Status = "Loading the newest stories from Facebook…";
 
             slideClock.Start();
@@ -96,7 +96,7 @@ namespace FacebookStories
                     else if (errors.Count > 0)
                         status = errors.Count + " source(s) failed: " + errors[0];
                 }
-                catch (Exception ex) { status = "Couldn't reach Facebook: " + ex.Message; }
+                catch (Exception ex) { status = "Couldn't reach Facebook: " + ex.Message; Log.Write("ERROR fetching posts: " + ex); }
 
                 ui.Post(__ =>
                 {
@@ -109,7 +109,7 @@ namespace FacebookStories
                         if (changed) pending = list;
                     }
                 }, null);
-                if (!indexed) { indexed = true; try { IndexPage.Write(Settings, Program.IndexFile); } catch { } }   // once per start, never in the way
+                if (!indexed) { indexed = true; try { IndexPage.Write(Settings, Program.IndexFile); } catch (Exception ex) { Log.Write("ERROR writing index.html: " + ex); } }   // once per start, never in the way
             });
         }
 
@@ -135,7 +135,7 @@ namespace FacebookStories
                 images[st.ImageFile] = bmp;
                 return bmp;
             }
-            catch { failed.Add(st.ImageFile); return null; }
+            catch (Exception ex) { failed.Add(st.ImageFile); Log.Write("ERROR showing a picture from " + st.Source + ": " + ex.Message); return null; }
         }
 
         /// <summary>Scale once to roughly the largest screen so drawing each frame stays cheap.</summary>

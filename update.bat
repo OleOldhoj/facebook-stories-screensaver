@@ -6,25 +6,37 @@ cd /d "%~dp0"
 set "SYS=%SystemRoot%\System32"
 set "SCR=%~dp0FacebookStories.scr"
 set "TMPD=%TEMP%\fbstories-update"
+set "LOG=%~dp0log.txt"
+set "OUT=%TMPD%\output.txt"
 set "FAILED="
 if not exist "%TMPD%" mkdir "%TMPD%"
 
+>>"%LOG%" echo.
+>>"%LOG%" echo ==== update.bat %DATE% %TIME% ====
+ver >>"%LOG%"
 echo [1/3] Compiling the screensaver...
 set "NET=%ProgramFiles%\dotnet\dotnet.exe"
 call :hassdk
 if not errorlevel 1 goto compile
 echo       Installing the free .NET 8 SDK from Microsoft. This happens once. Say Yes if Windows asks.
 winget install --id Microsoft.DotNet.SDK.8 -e --accept-source-agreements --accept-package-agreements
+>>"%LOG%" echo .NET SDK install finished, winget code %ERRORLEVEL%, 0 means OK
 call :hassdk
 if errorlevel 1 goto buildfail
 :compile
-"%NET%" build FacebookStories.csproj -c Release --nologo -v quiet
-if errorlevel 1 goto buildfail
+"%NET%" build FacebookStories.csproj -c Release --nologo -v quiet >"%OUT%" 2>&1
+set "CODE=%ERRORLEVEL%"
+type "%OUT%"
+type "%OUT%" >>"%LOG%"
+if not "%CODE%"=="0" goto buildfail
 "%SYS%\taskkill.exe" /f /im FacebookStories.scr >nul 2>&1
 "%SYS%\timeout.exe" /t 1 /nobreak >nul 2>&1
-copy /y "bin\Release\net48\FacebookStories.exe" "%SCR%" >nul
-if errorlevel 1 goto buildfail
+copy /y "bin\Release\net48\FacebookStories.exe" "%SCR%" >"%OUT%" 2>&1
+if errorlevel 1 goto copyfail
 goto data
+:copyfail
+type "%OUT%"
+type "%OUT%" >>"%LOG%"
 :buildfail
 echo       Could not compile. The screensaver you already have is kept.
 set "FAILED=%FAILED% compile"
@@ -48,6 +60,9 @@ start "" "%SYS%\rundll32.exe" desk.cpl,InstallScreenSaver %SCR%
 :done
 echo.
 if defined FAILED echo NOT everything worked. Failed:%FAILED%
+if defined FAILED echo See %LOG%
+if defined FAILED >>"%LOG%" echo update.bat FAILED:%FAILED%
+if not defined FAILED >>"%LOG%" echo update.bat OK
 if not defined FAILED echo Done. Everything is up to date.
 pause
 exit /b

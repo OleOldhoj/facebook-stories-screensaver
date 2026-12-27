@@ -16,6 +16,13 @@ namespace FacebookStories
         /// <summary>Returns null when the file was written, otherwise why not. An existing file is kept when nothing could be read.</summary>
         public static string Write(Settings s, string file)
         {
+            string error = Build(s, file);
+            Log.Write(error == null ? "Wrote " + file : "ERROR index.html not written: " + error);
+            return error;
+        }
+
+        static string Build(Settings s, string file)
+        {
             var pages = new List<object>();
             var errors = new List<string>();
             var sources = s.PageList().ToList();
@@ -29,7 +36,7 @@ namespace FacebookStories
             foreach (var (id, name, tok) in sources)
             {
                 try { pages.Add(Read(id, tok)); }
-                catch (Exception ex) { errors.Add(name + ": " + ex.Message); }
+                catch (Exception ex) { errors.Add(name + ": " + ex.Message); Log.Write("ERROR reading Page " + name + ": " + ex.Message); }
             }
             if (pages.Count == 0) return errors.Count > 0 ? errors[0] : "Log in with Facebook first.";
 
@@ -64,7 +71,7 @@ namespace FacebookStories
                         ["time"] = Num(x, "created_time"), ["url"] = Str(x, "permalink_url"),
                     }).ToArray();
             }
-            catch { p = Get(id, Info, token); }
+            catch (Exception ex) { Log.Write("No posts for the overview from " + id + ": " + ex.Message); p = Get(id, Info, token); }
             return new Dictionary<string, object>
             {
                 ["id"] = Str(p, "id"), ["name"] = Str(p, "name"), ["category"] = Str(p, "category"), ["url"] = Str(p, "link"),

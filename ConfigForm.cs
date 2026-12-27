@@ -236,6 +236,7 @@ namespace FacebookStories
             pollTimer.Stop();
             polling = false;
             result.Text = msg;
+            Log.Write("Login: " + msg);
             UpdateButtons();
         }
 
@@ -264,7 +265,7 @@ namespace FacebookStories
 
         static void Open(string url)
         {
-            try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); } catch { }
+            try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); } catch (Exception ex) { Log.Write("ERROR opening the browser: " + ex.Message); }
         }
     }
 }
