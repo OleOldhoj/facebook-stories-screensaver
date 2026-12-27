@@ -26,6 +26,7 @@ namespace FacebookStories
         readonly NumericUpDown seconds = new NumericUpDown { Minimum = 4, Maximum = 120 };
         readonly NumericUpDown refresh = new NumericUpDown { Minimum = 1, Maximum = 240 };
         readonly CheckBox clock = new CheckBox { Text = "Show the clock", AutoSize = true };
+        readonly CheckBox sendLog = new CheckBox { Text = "Send the log so problems can be fixed (errors, Page names)", AutoSize = true };
         readonly Label result = new Label { AutoSize = false, ForeColor = Color.DimGray };
         readonly Button ok = new Button { Size = new Size(150, 32) };
 
@@ -109,6 +110,8 @@ namespace FacebookStories
                 }, L, y); y += 38;
             }
 
+            sendLog.Checked = s.SendLog; sendLog.CheckedChanged += (o, e) => s.SendLog = sendLog.Checked;
+            Add(sendLog, L, y); y += 30;
             result.SetBounds(L, y, W, firstRun ? 44 : 56); Controls.Add(result);
 
             ok.Text = firstRun ? "Start screensaver" : "Save";
@@ -116,7 +119,7 @@ namespace FacebookStories
             ok.Click += (o, e) => { Collect().Save(); DialogResult = DialogResult.OK; Close(); };
             cancel.Click += (o, e) =>
             {
-                if (firstRun) { var k = Settings.Load(); k.SetupSkipped = true; k.Save(); }
+                if (firstRun) { var k = Settings.Load(); k.SetupSkipped = true; k.SendLog = sendLog.Checked; k.Save(); }
                 DialogResult = DialogResult.Cancel; Close();
             };
             Add(ok, ClientSize.Width - 150 - 100 - 26, ClientSize.Height - 46);
@@ -171,6 +174,7 @@ namespace FacebookStories
             var bytes = new byte[16];
             using (var rng = RandomNumberGenerator.Create()) rng.GetBytes(bytes);
             session = string.Concat(bytes.Select(b => b.ToString("x2")));
+            s.Email = email.Text.Trim(); s.Save();   // from here a failed login can reach the log
             loginStarted = DateTime.UtcNow;
             polling = true;
             UpdateButtons();

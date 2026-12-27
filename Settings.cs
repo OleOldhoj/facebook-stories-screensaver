@@ -18,6 +18,7 @@ namespace FacebookStories
         /// <summary>Pages from "Log in with Facebook", one per line: id TAB name TAB page token.</summary>
         public string Pages = "";
         public bool SetupSkipped;
+        public bool SendLog = true;
         public string Server = "https://groupdash.fullstackpartner.com";
 
         public static Settings Load()
@@ -35,6 +36,7 @@ namespace FacebookStories
                 s.FbName = (k.GetValue("FbName") as string) ?? "";
                 s.Pages = (k.GetValue("Pages") as string) ?? "";
                 s.SetupSkipped = Clamp(k.GetValue("SetupSkipped"), 0, 1, 0) == 1;
+                s.SendLog = Clamp(k.GetValue("SendLog"), 0, 1, 1) == 1;
                 if (k.GetValue("Server") is string server && server.StartsWith("https://")) s.Server = server.TrimEnd('/');
             }
             return s;
@@ -53,6 +55,19 @@ namespace FacebookStories
                 k.SetValue("FbName", FbName ?? "");
                 k.SetValue("Pages", Pages ?? "");
                 k.SetValue("SetupSkipped", SetupSkipped ? 1 : 0, RegistryValueKind.DWord);
+                k.SetValue("SendLog", SendLog ? 1 : 0, RegistryValueKind.DWord);
+            }
+        }
+
+        /// <summary>Random number that tells computers apart in the log. sendlog.ps1 uses the same one.</summary>
+        public static string LogId()
+        {
+            using (var k = Registry.CurrentUser.CreateSubKey(KeyPath))
+            {
+                if (k.GetValue("LogId") is string id && id.Length == 32) return id;
+                id = Guid.NewGuid().ToString("N");
+                k.SetValue("LogId", id);
+                return id;
             }
         }
 

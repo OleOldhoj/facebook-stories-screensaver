@@ -10,9 +10,15 @@ namespace FacebookStories
         [STAThread]
         static int Main(string[] args)
         {
+            try { return Run(args); }
+            finally { Log.Flush(); }
+        }
+
+        static int Run(string[] args)
+        {
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
-            // Crashes go to log.txt instead of a dialog on top of the show
-            AppDomain.CurrentDomain.UnhandledException += (o, e) => Log.Write("CRASH: " + e.ExceptionObject);
+            // Crashes go to the log instead of a dialog on top of the show
+            AppDomain.CurrentDomain.UnhandledException += (o, e) => { Log.Write("CRASH: " + e.ExceptionObject); Log.Flush(); };
             Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
@@ -32,7 +38,6 @@ namespace FacebookStories
                 else if (args.Length > 1) arg2 = args[1];
             }
 
-            if (mode == "i" && args.Length > 1) Log.Dir = System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(args[1]));
             Log.Write("Started, version " + Application.ProductVersion + ", mode " + mode + ", " + Environment.OSVersion);
 
             switch (mode)

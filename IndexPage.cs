@@ -68,7 +68,7 @@ namespace FacebookStories
                     : data.OfType<Dictionary<string, object>>().Select(x => (object)new Dictionary<string, object>
                     {
                         ["text"] = Str(x, "message").Length > 0 ? Str(x, "message") : Str(x, "story"),
-                        ["time"] = Num(x, "created_time"), ["url"] = Str(x, "permalink_url"),
+                        ["time"] = FeedClient.Time(x, "created_time"), ["url"] = Str(x, "permalink_url"),
                     }).ToArray();
             }
             catch (Exception ex) { Log.Write("No posts for the overview from " + id + ": " + ex.Message); p = Get(id, Info, token); }
@@ -81,7 +81,7 @@ namespace FacebookStories
 
         static Dictionary<string, object> Get(string id, string fields, string token) =>
             (Dictionary<string, object>)new JavaScriptSerializer().DeserializeObject(FeedClient.Get(
-                "https://graph.facebook.com/" + Uri.EscapeDataString(id) + "?date_format=U&fields=" + fields +
+                "https://graph.facebook.com/" + Uri.EscapeDataString(id) + "?fields=" + fields +
                 "&access_token=" + Uri.EscapeDataString(token)));
 
         static string Str(Dictionary<string, object> o, string k) => o.TryGetValue(k, out var v) && v != null ? Convert.ToString(v) : "";

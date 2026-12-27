@@ -83,7 +83,7 @@ namespace FacebookStories
         {
             string url = "https://graph.facebook.com/" + Uri.EscapeDataString(src) +
                          "/posts?fields=id,message,story,full_picture,created_time,permalink_url,from" +
-                         "&limit=12&date_format=U&access_token=" + Uri.EscapeDataString(token);
+                         "&limit=12&access_token=" + Uri.EscapeDataString(token);
             var json = Get(url);
             var root = (Dictionary<string, object>)new JavaScriptSerializer().DeserializeObject(json);
             if (!root.TryGetValue("data", out var dataObj) || !(dataObj is object[] data)) yield break;
@@ -95,15 +95,13 @@ namespace FacebookStories
                     from = Convert.ToString(n);
                 string text = Str(o, "message");
                 if (text.Length == 0) text = Str(o, "story");
-                long created = 0;
-                if (o.TryGetValue("created_time", out var ct)) long.TryParse(Convert.ToString(ct), out created);
                 yield return new Story
                 {
                     Id = Str(o, "id"),
                     Source = from,
                     Text = text.Trim(),
                     ImageUrl = Str(o, "full_picture"),
-                    Created = created,
+                    Created = Time(o, "created_time"),
                     Link = Str(o, "permalink_url"),
                 };
             }
@@ -111,6 +109,11 @@ namespace FacebookStories
 
         static string Str(Dictionary<string, object> o, string k) =>
             o.TryGetValue(k, out var v) && v != null ? Convert.ToString(v) : "";
+
+        /// <summary>Facebook's "2026-12-27T07:12:24+0000" as unix seconds, 0 when missing.</summary>
+        public static long Time(Dictionary<string, object> o, string k) =>
+            DateTimeOffset.TryParseExact(Str(o, k), "yyyy-MM-dd'T'HH:mm:sszzz", System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.None, out var t) ? t.ToUnixTimeSeconds() : 0;
 
         public static string Get(string url)
         {

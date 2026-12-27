@@ -45,7 +45,12 @@ To update: run `git pull`, then double-click `update.bat`. It compiles the scree
 
 ## Log
 
-`log.txt` in the same folder shows every start, fetch, login and error, from both the screensaver and `update.bat`. Your Facebook login is never in it. It does contain Page names. At 1 MB it is renamed to `log.old.txt`.
+There is no log file. The screensaver and `update.bat` send their log to groupdash.fullstackpartner.com, so problems can be found and fixed without anyone mailing files around.
+
+- **In it:** starts, errors, how many posts were fetched, names and numbers of your Pages, the version of the screensaver and of Windows, what `update.bat` printed, and a random number for your computer.
+- **Never in it:** your Facebook login or your posts.
+- Deleted after 30 days.
+- **Turn it off:** untick **Send the log** in the welcome window or in the settings. `update.bat` follows the same choice.
 
 ## How "Log in with Facebook" works
 

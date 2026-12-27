@@ -6,13 +6,12 @@ cd /d "%~dp0"
 set "SYS=%SystemRoot%\System32"
 set "SCR=%~dp0FacebookStories.scr"
 set "TMPD=%TEMP%\fbstories-update"
-set "LOG=%~dp0log.txt"
+set "LOG=%TMPD%\log.txt"
 set "OUT=%TMPD%\output.txt"
 set "FAILED="
 if not exist "%TMPD%" mkdir "%TMPD%"
 
->>"%LOG%" echo.
->>"%LOG%" echo ==== update.bat %DATE% %TIME% ====
+>"%LOG%" echo ==== update.bat %DATE% %TIME% ====
 ver >>"%LOG%"
 echo [1/3] Compiling the screensaver...
 set "NETDIR=%LOCALAPPDATA%\Microsoft\dotnet"
@@ -44,6 +43,7 @@ echo       Could not compile. The screensaver you already have is kept.
 set "FAILED=%FAILED% compile"
 
 :data
+call :sendlog
 echo [2/3] Getting data from your Facebook Pages...
 rem Runs a copy named .exe, so Windows passes the /i on instead of starting the show
 if not exist "%SCR%" goto install
@@ -62,11 +62,17 @@ start "" "%SYS%\rundll32.exe" desk.cpl,InstallScreenSaver %SCR%
 :done
 echo.
 if defined FAILED echo NOT everything worked. Failed:%FAILED%
-if defined FAILED echo See %LOG%
 if defined FAILED >>"%LOG%" echo update.bat FAILED:%FAILED%
 if not defined FAILED >>"%LOG%" echo update.bat OK
 if not defined FAILED echo Done. Everything is up to date.
+call :sendlog
 pause
+exit /b
+
+:sendlog
+rem Hands what is in the log so far to the server and starts a new one
+if exist "%LOG%" "%SYS%\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "%~dp0sendlog.ps1" "%LOG%" >nul 2>&1 || echo       Could not send the log.
+del "%LOG%" >nul 2>&1
 exit /b
 
 :hassdk
