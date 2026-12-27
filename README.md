@@ -9,8 +9,9 @@
 - Each Page gets its own accent colour, plus clock, story counter and progress line
 - Multi-monitor support: every screen shows a different post
 - Works offline from the last saved posts
+- Writes `index.html` next to the `.scr`: every Page with its followers and newest posts, sortable and searchable, works offline
 - Demo mode without a token, so you can try it first
-- One tiny 40 KB `.scr` file built on .NET Framework 4.8, which ships with every Windows 10/11 PC: nothing to install
+- One small `.scr` file (about 250 KB) built on .NET Framework 4.8, which ships with every Windows 10/11 PC: nothing to install
 - One-click **Log in with Facebook**, read-only, no token copying
 - Your Page tokens stay on your own PC (Windows registry, current user only)
 
@@ -35,6 +36,12 @@ Right-click `FacebookStories.scr` > **Configure** (or Settings in the Windows sc
 - Extra Pages to show, one per line (name from the Page's URL, its ID or the full link)
 - Seconds per story, how often to check for new posts, clock on or off
 - Advanced: paste a Graph API access token instead of logging in
+
+## Overview page (index.html)
+
+Each time the screensaver starts it writes a fresh `index.html` in its own folder, with followers and the five newest posts of every connected Page. Your Facebook login is never in the file. If the folder is read-only, nothing is written.
+
+To update the screensaver and the page in one click, put `tools/update.bat` in the same folder as `FacebookStories.scr` and double-click it.
 
 ## How "Log in with Facebook" works
 
@@ -80,4 +87,4 @@ dotnet build -c Release
 
 Then copy `bin/Release/net48/FacebookStories.exe` to `FacebookStories.scr`.
 
-Windows starts a screensaver with `/s` (show), `/c` (settings) or `/p <hwnd>` (preview in the settings dialog).
+Windows starts a screensaver with `/s` (show), `/c` (settings) or `/p <hwnd>` (preview in the settings dialog). `/i [file]` writes the overview page and opens it.

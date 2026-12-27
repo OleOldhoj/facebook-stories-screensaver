@@ -8,13 +8,14 @@ namespace FacebookStories
     static class Program
     {
         [STAThread]
-        static void Main(string[] args)
+        static int Main(string[] args)
         {
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls12;
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
 
             // Windows calls a screensaver with /s (show), /c (settings) or /p <hwnd> (preview).
+            // Our own: /i [file] writes index.html and opens it.
             // Forms seen in the wild: "/c:1234", "/P 1234", "-s".
             // No arguments (started by hand, or from a shortcut): start the screensaver.
             string mode = "s";
@@ -36,10 +37,12 @@ namespace FacebookStories
                     {
                         using (var setup = new ConfigForm(firstRun: true))
                             if (setup.ShowDialog() != DialogResult.OK && !Settings.Load().SetupSkipped)   // closed with X: do nothing
-                                return;
+                                return 0;
                     }
                     ShowSaver();
                     break;
+                case "i":
+                    return WriteIndex(args.Length > 1 ? args[1] : IndexFile);
                 case "c":
                     Application.Run(new ConfigForm());
                     break;
@@ -51,6 +54,24 @@ namespace FacebookStories
                     ShowSaver();
                     break;
             }
+            return 0;
+        }
+
+        /// <summary>index.html next to the screensaver.</summary>
+        public static string IndexFile => System.IO.Path.Combine(Application.StartupPath, "index.html");
+
+        static int WriteIndex(string file)
+        {
+            if (!Settings.Load().HasFeed)
+                using (var setup = new ConfigForm(firstRun: true)) setup.ShowDialog();
+            string error = IndexPage.Write(Settings.Load(), file);
+            if (error != null)
+            {
+                MessageBox.Show("index.html was not updated.\n\n" + error, "Facebook Stories screensaver", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return 1;
+            }
+            System.Diagnostics.Process.Start(file);
+            return 0;
         }
 
         static void ShowSaver()

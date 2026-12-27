@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Facebook Pages overview</title><style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f5,#151816);--card:light-dark(#fff,#1e2220);--ink:light-dark(#1b211e,#eceeec);--mut:light-dark(#58625d,#a5aea9);--line:light-dark(#dde1de,#343a37);--bar:light-dark(#0f766e,#2ba597);--warn:light-dark(#fff4d6,#3a3014)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}main{max-width:1240px;margin:auto;padding:40px 20px 64px}
+h1{font-size:clamp(1.6rem,4vw,2.2rem);line-height:1.2;margin:0 0 8px}h2{margin:44px 0 4px;font-size:1.3rem}p{margin:0 0 14px;max-width:70ch}.mut{color:var(--mut)}
+.note{background:var(--warn);border-radius:8px;padding:14px 18px;margin:20px 0}.note p{margin:0}
+dl{display:flex;flex-wrap:wrap;gap:16px 48px;margin:28px 0 0}dl div{display:flex;flex-direction:column-reverse}dd{margin:0;font-size:2rem;font-weight:600;line-height:1.2}dt{color:var(--mut);font-size:.9rem}
+.scroll{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:8px}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 16px;border-bottom:1px solid var(--line);font-weight:400}tbody tr:last-child>*{border-bottom:0}thead th{font-weight:600;font-size:.88rem;white-space:nowrap}tbody th{font-weight:600;min-width:210px}tbody tr:hover{background:var(--bg)}
+a{color:inherit;text-decoration-color:var(--bar);text-underline-offset:3px}:focus-visible{outline:3px solid var(--bar);outline-offset:2px}
+.num{white-space:nowrap}.num b{font-weight:500;font-variant-numeric:tabular-nums}.bar{display:inline-block;width:100px;height:10px;margin-right:12px}.bar i{display:block;height:100%;background:var(--bar);border-radius:0 4px 4px 0}.id{font-variant-numeric:tabular-nums;color:var(--mut)}
+th.dt-orderable-asc,th.dt-orderable-desc{cursor:pointer}th[aria-sort=ascending] .dt-column-order:after{content:" \25B2"}th[aria-sort=descending] .dt-column-order:after{content:" \25BC"}
+.name{font-weight:600;min-width:210px}#posts .name{font-weight:400;overflow-wrap:anywhere}.nw{white-space:nowrap}[hidden]{display:none!important}
+.dt-search{margin:12px 0}.dt-search input{font:inherit;padding:8px 12px;margin-left:8px;border:1px solid var(--mut);border-radius:6px;background:var(--card);color:inherit;width:min(280px,60vw)}.dt-info{color:var(--mut);margin-top:10px;font-size:.9rem}
+@media (width<600px){#pages .bar,#pages :is(th,td):nth-child(2){display:none}tbody th,.name{min-width:150px}}
+</style></head><body><main><h1>Facebook Pages</h1><p class="mut" id="sub"></p>
+<dl><div><dt>Pages</dt><dd id="k1"></dd></div><div><dt>Followers in total</dt><dd id="k2"></dd></div><div><dt>Pages with followers</dt><dd id="k3"></dd></div></dl>
+<div class="note" id="note" hidden></div>
+<h2>Pages</h2><p class="mut" id="lead"></p>
+<table id="pages"><thead><tr><th scope="col">Page</th><th scope="col">Category</th><th scope="col">Followers</th><th scope="col">Newest post</th><th scope="col">Page ID</th></tr></thead></table>
+<section id="ps" hidden><h2>Newest posts</h2><p class="mut">Up to five posts from each Page.</p><table id="posts"><thead><tr><th scope="col">Post</th><th scope="col">Page</th><th scope="col">Date</th></tr></thead></table></section>
+</main><script>__LIBS__</script><script>
+const D=__DATA__,$id=i=>document.getElementById(i),num=x=>x.toLocaleString('en-GB'),
+day=t=>new Date(t*1000).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}),
+esc=DataTable.render.text().display,safe=u=>/^https:\/\/([\w-]+\.)*facebook\.com\//.test(u)?u:'https://www.facebook.com/',
+link=(u,t)=>`<a href="${esc(safe(u))}" target="_blank" rel="noopener">${esc(t)}</a>`,
+cut=t=>{t=(t||'').replace(/\s+/g,' ').trim()||'Post without text';return t.length>140?t.slice(0,139)+'…':t};
+const all=D.pages.sort((a,b)=>b.followers-a.followers),total=all.reduce((s,p)=>s+p.followers,0),live=all.filter(p=>p.followers>0).length,max=Math.max(1,...all.map(p=>p.followers));
+$id('sub').textContent=`Fetched from Facebook ${new Date(D.time*1000).toLocaleString('en-GB',{dateStyle:'long',timeStyle:'short'})}.`;
+$id('k1').textContent=all.length;$id('k2').textContent=num(total);$id('k3').textContent=live;
+if(D.errors.length){$id('note').hidden=false;$id('note').innerHTML='<p><b>Some Pages could not be read.</b></p>'+D.errors.map(e=>`<p>${esc(e)}</p>`).join('')}
+$id('lead').textContent=`${all.length>3&&total?`The three biggest Pages hold ${Math.round(all.slice(0,3).reduce((s,p)=>s+p.followers,0)/total*100)}% of all followers. `:''}${all.length-live} of ${all.length} Pages have no followers. The same person can count on several Pages.`;
+const o={paging:false,autoWidth:false},bare={topStart:null,topEnd:null,bottomStart:null,bottomEnd:null},
+show=f=>(d,type,row)=>type==='display'?f(row):d,rowHead=tr=>tr.cells[0].setAttribute('role','rowheader');
+new DataTable('#pages',{...o,data:all,order:[[2,'desc']],createdRow:rowHead,columns:[
+{data:'name',className:'name',render:show(p=>link(p.url,p.name))},{data:'category',render:DataTable.render.text()},
+{data:'followers',className:'num',type:'num',render:show(p=>`<span class="bar" aria-hidden="true"><i style="width:${p.followers/max*100}%"></i></span><b>${num(p.followers)}</b>`)},
+{data:p=>p.posts?.[0]?.time??0,type:'num',className:'nw',render:show(p=>p.posts?.length?link(p.posts[0].url,day(p.posts[0].time)):p.posts?'No posts':'Not collected')},
+{data:'id',type:'string',className:'id',render:DataTable.render.text()}],
+layout:{...bare,topStart:'search',bottomStart:'info'},language:{search:'Find a Page',info:'_TOTAL_ Pages',infoFiltered:'of _MAX_',infoEmpty:'0 Pages',zeroRecords:'No Page matches'}});
+const posts=all.flatMap(p=>(p.posts??[]).map(x=>({...x,text:x.text||'',page:p.name,purl:p.url})));
+if(posts.length){$id('ps').hidden=false;new DataTable('#posts',{...o,data:posts,order:[[2,'desc']],createdRow:rowHead,columns:[
+{data:'text',className:'name',render:show(x=>link(x.url,cut(x.text)))},{data:'page',render:show(x=>link(x.purl,x.page))},{data:'time',type:'num',className:'nw',render:show(x=>day(x.time))}],
+layout:{...bare,topStart:'search',bottomStart:'info'},language:{search:'Find a post',info:'_TOTAL_ posts',infoFiltered:'of _MAX_',infoEmpty:'0 posts',zeroRecords:'No post matches'}})}
+document.querySelectorAll('table').forEach(t=>{const d=document.createElement('div');d.className='scroll';d.tabIndex=0;d.role='region';d.ariaLabel=t.id+' table';t.before(d);d.append(t)});
+</script></body></html>

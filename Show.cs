@@ -26,7 +26,7 @@ namespace FacebookStories
         readonly System.Windows.Forms.Timer refresh = new System.Windows.Forms.Timer();
         SynchronizationContext ui;
         List<Story> pending;
-        bool fetching;
+        bool fetching, indexed;
 
         public double SlideSeconds => slideClock.Elapsed.TotalSeconds;
         public double Duration => Settings.SecondsPerStory;
@@ -109,6 +109,7 @@ namespace FacebookStories
                         if (changed) pending = list;
                     }
                 }, null);
+                if (!indexed) { indexed = true; try { IndexPage.Write(Settings, Program.IndexFile); } catch { } }   // once per start, never in the way
             });
         }
 
